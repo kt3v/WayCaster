@@ -21,15 +21,20 @@ impl PromptEngine {
 
     /// Render a prompt template with context
     pub fn render(&mut self, template: &str, context: &PromptContext) -> Result<String> {
+        // Support {input} syntax by replacing it with {{ input }}
+        // This allows users to use simple {input} placeholder while still supporting full Tera syntax
+        let template = template.replace("{input}", "{{ input }}");
+        
         // Add template to Tera (using template string as name)
         let template_name = "prompt";
-        self.tera.add_raw_template(template_name, template)?;
+        self.tera.add_raw_template(template_name, &template)?;
 
         // Build Tera context
         let mut tera_context = Context::new();
         
         if let Some(selection) = &context.selection {
             tera_context.insert("selection", selection);
+            tera_context.insert("input", selection); // Alias for {input}
         }
         
         if let Some(clipboard) = &context.clipboard {
@@ -140,5 +145,23 @@ No selection
         let result = engine.render(template, &context).unwrap();
         
         assert!(result.contains("Selected: test"));
+    }
+
+    #[test]
+    fn test_input_placeholder() {
+        let mut engine = PromptEngine::new();
+        let context = PromptContext::new()
+            .with_selection("hello input".to_string());
+
+        // Test {input} style
+        let template = "Translate {input} now.";
+        let result = engine.render(template, &context).unwrap();
+        
+        assert_eq!(result, "Translate hello input now.");
+        
+        // Test {{ input }} style (should also work via simple replacement or finding the variable)
+        let template2 = "Translate {{ input }} now.";
+        let result2 = engine.render(template2, &context).unwrap();
+        assert_eq!(result2, "Translate hello input now.");
     }
 }

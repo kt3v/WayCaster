@@ -188,6 +188,9 @@ async fn main() -> Result<()> {
                 println!("  [{}] {}", shortcut.id, shortcut.name);
                 println!("     Description: {}", shortcut.description);
                 println!("     Key binding: {}", shortcut.key_binding);
+                if let Some(model) = &shortcut.model {
+                    println!("     Model: {}", model);
+                }
                 println!("     Output: {:?}", shortcut.output_action);
                 println!("     Status: {}\n", status);
             }
