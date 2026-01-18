@@ -46,11 +46,6 @@ You'll need a couple of standard Linux tools.
 
 ### 2. Installation
 
-**Easy Way (AppImage)**
-1. Download `Waycaster-x86_64.AppImage` from the [Releases page](#).
-2. Right-click -> Properties -> Permissions -> Allow executing file as program.
-3. Double-click to run!
-
 **For Developers (Build from source)**
 If you love Rust 🦀:
 ```bash
@@ -61,11 +56,6 @@ sudo cp target/release/waycaster /usr/local/bin/
 ```
 
 ### Pro Tips 💡
-
-**Make an Alias (for AppImage users)**
-Instead of clicking the file every time, make a command for it:
-1. Move it to a bin folder: `sudo mv waycaster /usr/local/bin/`
-2. Now you can just run `waycaster` in your terminal!
 
 **Run from Terminal**
 You can trigger shortcuts directly from your command line:
