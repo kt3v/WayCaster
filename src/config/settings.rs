@@ -98,12 +98,12 @@ pub enum OutputAction {
     /// Copy to clipboard only
     Clipboard,
     
-    /// Show in notification
+    /// Show in notification (and copy to clipboard)
     Notify,
 }
 
 impl Default for OutputAction {
     fn default() -> Self {
-        Self::Replace
+        Self::Notify
     }
 }

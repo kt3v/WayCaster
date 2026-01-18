@@ -55,7 +55,11 @@ impl InputInjector {
 
     /// Try using ydotool
     async fn try_ydotool(&self, keys: &[&str]) -> Result<()> {
-        let mut cmd_args: Vec<String> = vec!["key".to_string()];
+        let mut cmd_args: Vec<String> = vec![
+            "key".to_string(),
+            "-d".to_string(), "50".to_string() // 50ms delay between keys
+        ];
+        
         for key in keys {
             cmd_args.push(format!("{}:1", self.map_key_to_ydotool(key)));
         }
@@ -124,10 +128,10 @@ impl InputInjector {
     /// Map key names to ydotool format
     fn map_key_to_ydotool<'a>(&self, key: &'a str) -> &'a str {
         match key {
-            "Control_L" => "29",  // Left Control
-            "c" => "46",
-            "v" => "47",
-            "x" => "45",
+            "Control_L" => "KEY_LEFTCTRL",
+            "c" => "KEY_C",
+            "v" => "KEY_V",
+            "x" => "KEY_X",
             _ => key,
         }
     }
@@ -144,6 +148,9 @@ impl InputInjector {
     fn map_key_to_dotool<'a>(&self, key: &'a str) -> &'a str {
         match key {
             "Control_L" => "leftctrl",
+            "c" => "c",
+            "v" => "v",
+            "x" => "x",
             _ => key,
         }
     }

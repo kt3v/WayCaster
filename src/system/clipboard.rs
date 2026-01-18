@@ -23,6 +23,43 @@ impl ClipboardManager {
 
     /// Write text to clipboard
     pub fn write_text(&mut self, text: &str) -> Result<()> {
+        // Try wl-copy first for persistence on Wayland (process exit issue)
+        use tracing::{debug, warn}; // Import locally or at top level
+
+        if let Ok(mut child) = std::process::Command::new("wl-copy")
+            .stdin(std::process::Stdio::piped())
+            .spawn()
+        {
+            if let Some(mut stdin) = child.stdin.take() {
+                use std::io::Write;
+                if stdin.write_all(text.as_bytes()).is_ok() {
+                    // We drop stdin here, which closes the pipe.
+                    // wl-copy should read it and then fork/background itself.
+                    debug!("Successfully piped to wl-copy (persistent)");
+                    
+                    // Small delay to allow wl-copy to claim selection
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                    
+                    // VERIFICATION: Check if clipboard actually contains the text
+                    // We spawn wl-paste to check (arboard might be cached or use different mechanics)
+                    if let Ok(output) = std::process::Command::new("wl-paste").output() {
+                         let content = String::from_utf8_lossy(&output.stdout);
+                         if content.trim() == text.trim() {
+                             debug!("Verified: Clipboard update successful");
+                             return Ok(());
+                         } else {
+                             warn!("Verification failed: Clipboard content differs from written text. wl-copy path issues?");
+                             debug!("Expected: '{}', Got: '{}'", text.trim(), content.trim());
+                         }
+                    } else {
+                         warn!("Could not run wl-paste for verification");
+                    }
+                }
+            }
+        }
+
+        warn!("wl-copy failed or not found, falling back to internal clipboard (may loose content on exit)");
+        // Fallback to arboard
         self.clipboard.set_text(text)?;
         Ok(())
     }

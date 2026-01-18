@@ -2,7 +2,8 @@ use crate::config::{OutputAction, ShortcutConfig};
 use crate::llm::{LlmClient, PromptEngine};
 use crate::pipeline::ContextCapture;
 use anyhow::Result;
-use tracing::{error, info};
+use notify_rust::Notification;
+use tracing::{debug, error, info};
 
 /// Executes shortcuts by orchestrating the full pipeline
 pub struct ShortcutExecutor {
@@ -34,11 +35,23 @@ impl ShortcutExecutor {
 
         info!("Generated prompt ({} chars)", prompt.len());
 
+        // Notify user that processing started (useful for long tasks)
+        // We keep the notification handle to potentially update it (if notify-rust supported it easily without loop)
+        // For now just show "Processing..."
+        if shortcut.output_action == OutputAction::Notify {
+             let _ = Notification::new()
+                .summary("WayCast")
+                .body(&format!("Processing shortcut '{}'...", shortcut.name))
+                .appname("WayCast")
+                .show();
+        }
+
         // Step 3: Send to LLM
         let model = shortcut.model.as_deref();
         let response = self.llm_client.generate(&prompt, model).await?;
 
         info!("Received response ({} chars)", response.len());
+        debug!("Response content: {}", response); // Log the actual response for debugging
 
         // Step 4: Handle output based on action
         self.handle_output(&response, &shortcut.output_action)
@@ -100,11 +113,30 @@ impl ShortcutExecutor {
             OutputAction::Notify => {
                 info!("Showing response in notification");
                 
-                // For now, just copy to clipboard
-                // TODO: Implement actual notification UI
+                // Copy to clipboard
                 self.context_capture
                     .clipboard_mut()
                     .write_text(text)?;
+                
+                // Truncate text for notification body
+                let body = if text.chars().count() > 200 {
+                    let mut s: String = text.chars().take(200).collect();
+                    s.push_str("...");
+                    s
+                } else {
+                    text.to_string()
+                };
+
+                // Show completion notification
+                // Use .replaces_id(0) or similar if we tracked it, but for now just a new one
+                if let Err(e) = Notification::new()
+                    .summary("WayCast Task Completed")
+                    .body(&body)
+                    .appname("WayCast")
+                    .show() 
+                {
+                    error!("Failed to show notification: {}", e);
+                }
                 
                 println!("Response:\n{}", text);
             }

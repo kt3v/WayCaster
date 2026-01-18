@@ -139,7 +139,13 @@ async fn main() -> Result<()> {
         // Execute shortcut
         let mut executor = ShortcutExecutor::new(llm_client)?;
         match executor.execute(shortcut).await {
-            Ok(_) => return Ok(()),
+            Ok(_) => {
+                // Give time for async operations like notifications and clipboard to settle
+                // Especially important for wl-copy which needs to daemonize or write
+                info!("Waiting for background tasks...");
+                tokio::time::sleep(tokio::time::Duration::from_millis(1000)).await;
+                return Ok(());
+            },
             Err(e) => {
                 eprintln!("Shortcut failed: {}", e);
                 std::process::exit(1);
