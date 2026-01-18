@@ -1,7 +1,7 @@
 use anyhow::Result;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
-use tokio_stream::StreamExt;
+
 use tracing::{debug, info};
 
 /// Ollama API client
@@ -31,15 +31,11 @@ struct OllamaOptions {
 #[derive(Debug, Deserialize)]
 struct OllamaResponse {
     response: String,
-    done: bool,
+
 }
 
 /// Response from LLM
-#[derive(Debug, Clone)]
-pub struct LlmResponse {
-    pub text: String,
-    pub is_complete: bool,
-}
+
 
 impl LlmClient {
     /// Create a new LLM client
@@ -86,64 +82,7 @@ impl LlmClient {
         Ok(ollama_response.response)
     }
 
-    /// Generate a response with streaming (for real-time updates)
-    pub async fn generate_stream(
-        &self,
-        prompt: &str,
-        model: Option<&str>,
-    ) -> Result<impl StreamExt<Item = Result<LlmResponse>>> {
-        let model = model.unwrap_or(&self.default_model);
-        
-        info!("Generating streaming response with model: {}", model);
 
-        let request = OllamaRequest {
-            model: model.to_string(),
-            prompt: prompt.to_string(),
-            stream: true,
-            options: None,
-        };
-
-        let url = format!("{}/api/generate", self.base_url);
-        let response = self
-            .client
-            .post(&url)
-            .json(&request)
-            .send()
-            .await?;
-
-        if !response.status().is_success() {
-            let status = response.status();
-            let error_text = response.text().await?;
-            anyhow::bail!("Ollama API error {}: {}", status, error_text);
-        }
-
-        let stream = response.bytes_stream();
-        let mapped_stream = tokio_stream::StreamExt::map(stream, |chunk_result| {
-            let chunk = chunk_result?;
-            let text = String::from_utf8_lossy(&chunk);
-            
-            // Parse each line as JSON
-            for line in text.lines() {
-                if line.is_empty() {
-                    continue;
-                }
-                
-                if let Ok(ollama_response) = serde_json::from_str::<OllamaResponse>(line) {
-                    return Ok(LlmResponse {
-                        text: ollama_response.response,
-                        is_complete: ollama_response.done,
-                    });
-                }
-            }
-            
-            Ok(LlmResponse {
-                text: String::new(),
-                is_complete: false,
-            })
-        });
-
-        Ok(mapped_stream)
-    }
 
     /// Test connection to Ollama
     pub async fn test_connection(&self) -> Result<bool> {

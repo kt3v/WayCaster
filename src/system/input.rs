@@ -24,11 +24,7 @@ impl InputInjector {
         self.send_key_combo(&["Control_L", "v"]).await
     }
 
-    /// Send Ctrl+X to cut text
-    pub async fn send_cut(&self) -> Result<()> {
-        debug!("Sending Ctrl+X");
-        self.send_key_combo(&["Control_L", "x"]).await
-    }
+
 
     /// Send a key combination using available tools
     async fn send_key_combo(&self, keys: &[&str]) -> Result<()> {
@@ -155,34 +151,7 @@ impl InputInjector {
         }
     }
 
-    /// Type text character by character
-    pub async fn type_text(&self, text: &str) -> Result<()> {
-        debug!("Typing text: {}", text);
-        
-        // Try wtype first (best for typing text)
-        if let Ok(output) = Command::new("wtype")
-            .arg(text)
-            .output()
-        {
-            if output.status.success() {
-                return Ok(());
-            }
-        }
 
-        // Fallback to ydotool
-        if let Ok(output) = Command::new("ydotool")
-            .arg("type")
-            .arg(text)
-            .output()
-        {
-            if output.status.success() {
-                return Ok(());
-            }
-        }
-
-        warn!("Could not type text - no tool available");
-        anyhow::bail!("No text typing method available")
-    }
 }
 
 impl Default for InputInjector {

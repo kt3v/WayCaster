@@ -145,45 +145,5 @@ impl ShortcutExecutor {
         Ok(())
     }
 
-    /// Execute with streaming (for future UI updates)
-    pub async fn execute_streaming(&mut self, shortcut: &ShortcutConfig) -> Result<String> {
-        info!("Executing shortcut with streaming: {}", shortcut.name);
 
-        // Capture context
-        let context = self.context_capture.capture().await?;
-
-        // Render prompt
-        let prompt = self
-            .prompt_engine
-            .render(&shortcut.prompt_template, &context)?;
-
-        // Stream response
-        let model = shortcut.model.as_deref();
-        let mut stream = self.llm_client.generate_stream(&prompt, model).await?;
-
-        let mut full_response = String::new();
-
-        use tokio_stream::StreamExt;
-        while let Some(chunk_result) = stream.next().await {
-            match chunk_result {
-                Ok(chunk) => {
-                    full_response.push_str(&chunk.text);
-                    
-                    if chunk.is_complete {
-                        break;
-                    }
-                }
-                Err(e) => {
-                    error!("Stream error: {}", e);
-                    break;
-                }
-            }
-        }
-
-        // Handle output
-        self.handle_output(&full_response, &shortcut.output_action)
-            .await?;
-
-        Ok(full_response)
-    }
 }

@@ -82,8 +82,5 @@ impl<'a> ShortcutManager<'a> {
         Ok(())
     }
 
-    /// List all registered shortcuts
-    pub fn list_shortcuts(&self) -> Vec<String> {
-        self.callbacks.keys().cloned().collect()
-    }
+
 }

@@ -58,11 +58,7 @@ impl PromptEngine {
         Ok(rendered)
     }
 
-    /// Validate template syntax
-    pub fn validate_template(&mut self, template: &str) -> Result<()> {
-        self.tera.add_raw_template("validation", template)?;
-        Ok(())
-    }
+
 }
 
 impl Default for PromptEngine {
@@ -107,10 +103,7 @@ impl PromptContext {
         self
     }
 
-    pub fn with_var(mut self, key: String, value: String) -> Self {
-        self.custom_vars.insert(key, value);
-        self
-    }
+
 }
 
 #[cfg(test)]

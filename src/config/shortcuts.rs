@@ -43,26 +43,7 @@ fn default_enabled() -> bool {
     true
 }
 
-impl ShortcutConfig {
-    pub fn new(
-        id: String,
-        name: String,
-        description: String,
-        key_binding: String,
-        prompt_template: String,
-    ) -> Self {
-        Self {
-            id,
-            name,
-            description,
-            key_binding,
-            prompt_template,
-            output_action: OutputAction::default(),
-            model: None,
-            enabled: true,
-        }
-    }
-}
+
 
 /// Collection of shortcuts
 #[derive(Debug, Clone, Default)]
@@ -144,73 +125,29 @@ impl ShortcutsConfig {
                 name: "Translator".to_string(),
                 description: "Translate selected text to English".to_string(),
                 key_binding: "<Super><Shift>t".to_string(),
-                prompt_template: "Translate the following text to English. Only output the translation, nothing else:\n\n{input}".to_string(),
+                prompt_template: "You are a professional English (en) translator. Your goal is to accurately convey the meaning and nuances of the original English text while adhering to English grammar, vocabulary, and cultural sensitivities.
+Produce only the English translation, without any additional explanations or commentary. Please translate the following English text into English:\n\n{input}".to_string(),
                 output_action: OutputAction::Notify,
-                model: None,
+                model: Some("translategemma:4b".to_string()),
                 enabled: true,
             },
-            ShortcutConfig {
-                id: "summarizer".to_string(),
-                name: "Summarizer".to_string(),
-                description: "Summarize selected text".to_string(),
-                key_binding: "<Super><Shift>s".to_string(),
-                prompt_template: "Summarize the following text concisely:\n\n{input}".to_string(),
-                output_action: OutputAction::Notify,
-                model: None,
-                enabled: true,
-            },
-            ShortcutConfig {
-                id: "grammar_fix".to_string(),
-                name: "Grammar Fix".to_string(),
-                description: "Fix grammar and spelling".to_string(),
-                key_binding: "<Super><Shift>g".to_string(),
-                prompt_template: "Fix grammar and spelling in the following text. Only output the corrected text:\n\n{input}".to_string(),
-                output_action: OutputAction::Notify,
-                model: None,
-                enabled: true,
-            },
-            ShortcutConfig {
-                id: "explain_code".to_string(),
-                name: "Explain Code".to_string(),
-                description: "Explain selected code".to_string(),
-                key_binding: "<Super><Shift>e".to_string(),
-                prompt_template: "Explain what this code does:\n\n```\n{input}\n```".to_string(),
-                output_action: OutputAction::Notify,
-                model: None,
-                enabled: true,
-            },
+
+
         ];
 
         Self { shortcuts }
     }
 
-    /// Add a new shortcut
-    pub fn add_shortcut(&mut self, shortcut: ShortcutConfig) {
-        self.shortcuts.push(shortcut);
-    }
 
-    /// Remove a shortcut by ID (also deletes file)
-    pub fn remove_shortcut(&mut self, id: &str) -> Result<()> {
-        self.shortcuts.retain(|s| s.id != id);
-        
-        let config_dir = Self::shortcuts_dir()?;
-        let file_path = config_dir.join(format!("{}.toml", id));
-        if file_path.exists() {
-            fs::remove_file(file_path)?;
-        }
-        
-        Ok(())
-    }
+
+
 
     /// Get shortcut by ID
     pub fn get_shortcut(&self, id: &str) -> Option<&ShortcutConfig> {
         self.shortcuts.iter().find(|s| s.id == id)
     }
 
-    /// Get mutable shortcut by ID
-    pub fn get_shortcut_mut(&mut self, id: &str) -> Option<&mut ShortcutConfig> {
-        self.shortcuts.iter_mut().find(|s| s.id == id)
-    }
+
 
     /// Get all enabled shortcuts
     pub fn enabled_shortcuts(&self) -> Vec<&ShortcutConfig> {

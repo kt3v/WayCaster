@@ -11,9 +11,6 @@ Think of it as adding "AI Superpowers" to your system. Select any text, press a 
 Once installed, just select some text and use these magic keys:
 
 - **Super + Shift + T** → **Translate** (English <-> Your Language)
-- **Super + Shift + S** → **Summarize** (Make it short!)
-- **Super + Shift + G** → **Fix Grammar** (Write like a pro)
-- **Super + Shift + E** → **Explain Code** (For the developers)
 
 *Note: "Super" is usually the "Windows" key on your keyboard.*
 
@@ -27,7 +24,7 @@ Waycaster needs a few friends to work properly:
 This is the AI engine that runs on your computer.
 - [Download Ollama](https://ollama.com)
 - Run it: `ollama serve` (or enable the service)
-- Get a brain (model): `ollama pull llama2`
+- Get a brain (model): `ollama pull translategemma:4b`
 
 **2. System Dependencies (The Logic)**
 You'll need a couple of standard Linux tools.
@@ -62,6 +59,20 @@ cd waycaster
 cargo build --release
 sudo cp target/release/waycaster /usr/local/bin/
 ```
+
+### Pro Tips 💡
+
+**Make an Alias (for AppImage users)**
+Instead of clicking the file every time, make a command for it:
+1. Move it to a bin folder: `sudo mv waycaster /usr/local/bin/`
+2. Now you can just run `waycaster` in your terminal!
+
+**Run from Terminal**
+You can trigger shortcuts directly from your command line:
+```bash
+waycaster --shortcut translator
+```
+This is great for scripting or if your super key is acting up!
 
 ### 3. Setup Input (One-time)
 
