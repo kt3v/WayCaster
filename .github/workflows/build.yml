@@ -1,0 +1,58 @@
+name: Build AppImage
+
+on:
+  push:
+    branches: [ "master", "main" ]
+  pull_request:
+    branches: [ "master", "main" ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libssl-dev pkg-config libxcb-shape0-dev libxcb-xfixes0-dev libwayland-dev libxkbcommon-dev
+
+    - name: Build
+      run: cargo build --release
+
+    - name: Prepare AppDir
+      run: |
+        mkdir -p AppDir/usr/bin
+        cp target/release/waycaster AppDir/usr/bin/
+        mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps/
+        mkdir -p AppDir/usr/share/applications/
+        
+        # Copy desktop file
+        cp assets/waycaster.desktop AppDir/usr/share/applications/
+        
+        # Download a placeholder icon if not present (using a generic one for now)
+        wget -O AppDir/usr/share/icons/hicolor/256x256/apps/waycaster.png https://raw.githubusercontent.com/linuxdeploy/linuxdeploy/master/resources/linuxdeploy.png
+        # Also copy to root for linuxdeploy to pick up easily if needed
+        cp AppDir/usr/share/icons/hicolor/256x256/apps/waycaster.png AppDir/waycaster.png
+
+    - name: Build AppImage
+      run: |
+        # Download linuxdeploy
+        wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+        chmod +x linuxdeploy-x86_64.AppImage
+        
+        # Build
+        ./linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage --desktop-file assets/waycaster.desktop --icon-file AppDir/waycaster.png
+
+    - name: Rename AppImage
+      run: mv WayCaster*.AppImage waycaster-x86_64.AppImage
+
+    - name: Upload AppImage
+      uses: actions/upload-artifact@v4
+      with:
+        name: waycaster-x86_64.AppImage
+        path: waycaster-x86_64.AppImage

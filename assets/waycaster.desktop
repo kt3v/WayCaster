@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=WayCaster
+Exec=waycaster
+Terminal=true
+Type=Application
+Categories=Utility;
+Icon=waycaster
+Comment=Wayland broadcasting tool
