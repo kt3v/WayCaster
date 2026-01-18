@@ -60,7 +60,7 @@ sudo cp target/release/waycaster /usr/local/bin/
 **Run from Terminal**
 You can trigger shortcuts directly from your command line:
 ```bash
-waycaster --shortcut translator
+waycaster --translator
 ```
 This is great for scripting or if your super key is acting up!
 
@@ -93,13 +93,6 @@ Check `shortcuts.toml` in that folder to add your own magic spells! 🧙‍♂�
 - Is Ollama running? Try `curl http://localhost:11434`
 - Is `ydotoold` running? Try running it in a terminal to see.
 - Check the logs for clues: `tail -f ~/.local/share/waycaster/logs/waycaster.log.*`
-
-## 🔒 Privacy First
-
-Waycaster is **Local First**.
-- Your text goes to Ollama on *your* machine.
-- No data is sent to the internet.
-- Your secrets stay yours.
 
 ---
 *Built with ❤️ for the Linux community.*
