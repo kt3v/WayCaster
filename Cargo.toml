@@ -1,0 +1,47 @@
+[package]
+name = "waycast"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.42", features = ["full"] }
+
+# Wayland integration
+ashpd = { version = "0.9", default-features = false, features = ["tokio"] }
+arboard = { version = "3.4", features = ["wayland-data-control"] }
+
+# UI framework (commented out for now - will add UI later)
+# relm4 = { version = "0.9", features = ["libadwaita"] }
+# gtk4 = "0.9"
+# libadwaita = "0.7"
+
+# HTTP client
+reqwest = { version = "0.12", features = ["json", "stream"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# Template engine
+tera = "1.20"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "registry", "fmt"] }
+tracing-appender = "0.2"
+
+# Error handling
+anyhow = "1.0"
+thiserror = "2.0"
+
+# Async utilities
+futures = "0.3"
+tokio-stream = "0.1"
+
+# Configuration
+directories = "5.0"
+
+# CLI
+clap = { version = "4.5", features = ["derive"] }
