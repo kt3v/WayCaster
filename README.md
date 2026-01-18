@@ -80,7 +80,6 @@ To let Waycaster type for you (like pasting the result), it needs permission.
 Run this command **once**:
 
 ```bash
-# Start the helper daemon
 sudo ydotoold &
 ```
 *(Pro tip: Add this to your startup apps so you don't have to type it every time!)*
