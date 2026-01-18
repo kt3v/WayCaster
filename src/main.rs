@@ -15,7 +15,7 @@ use tracing::{error, info};
 use tracing_subscriber::{EnvFilter, prelude::*};
 
 #[derive(Parser)]
-#[command(name = "waycast")]
+#[command(name = "waycaster")]
 #[command(about = "Wayland LLM Assistant", long_about = None)]
 struct Cli {
     /// Translate selected text to English
@@ -58,7 +58,7 @@ async fn main() -> Result<()> {
     // Initialize logging
     let _logging_guard = {
         // Determine log directory (e.g., ~/.local/share/waycast/logs)
-        let proj_dirs = directories::ProjectDirs::from("com", "waycast", "waycast");
+        let proj_dirs = directories::ProjectDirs::from("com", "waycaster", "waycaster");
         let log_dir = proj_dirs.as_ref()
             .map(|d| d.data_local_dir())
             .unwrap_or(std::path::Path::new("logs")); // Fallback to local logs dir
@@ -70,7 +70,7 @@ async fn main() -> Result<()> {
         }
 
         // Set up file appender (daily rotation)
-        let file_appender = tracing_appender::rolling::daily(&log_dir, "waycast.log");
+        let file_appender = tracing_appender::rolling::daily(&log_dir, "waycaster.log");
         let (non_blocking, guard) = tracing_appender::non_blocking(file_appender);
 
         // Configure subscriber with both stdout and file logging
@@ -236,7 +236,7 @@ async fn main() -> Result<()> {
         }
 
         Some(Commands::Daemon) | None => {
-            info!("Starting WayCast daemon...");
+            info!("Starting Waycaster daemon...");
 
             // Test connection
             info!("Testing connection to Ollama...");
@@ -307,7 +307,7 @@ async fn main() -> Result<()> {
                 info!("Registered: {} ({})", shortcut.name, shortcut.key_binding);
             }
 
-            println!("\nWayCast is ready!");
+            println!("\nWaycaster is ready!");
             println!("\nGlobal shortcuts registered:");
             for shortcut in shortcuts_config.enabled_shortcuts() {
                 println!("  - {} ({}) - {}", shortcut.id, shortcut.key_binding, shortcut.name);

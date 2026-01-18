@@ -69,7 +69,7 @@ impl AppSettings {
 
     /// Get config file path
     fn config_path() -> Result<PathBuf> {
-        let proj_dirs = ProjectDirs::from("com", "waycast", "WayCast")
+        let proj_dirs = ProjectDirs::from("com", "waycaster", "Waycaster")
             .ok_or_else(|| anyhow::anyhow!("Could not determine config directory"))?;
         
         let config_dir = proj_dirs.config_dir();
@@ -78,7 +78,7 @@ impl AppSettings {
 
     /// Get config directory
     pub fn config_dir() -> Result<PathBuf> {
-        let proj_dirs = ProjectDirs::from("com", "waycast", "WayCast")
+        let proj_dirs = ProjectDirs::from("com", "waycaster", "Waycaster")
             .ok_or_else(|| anyhow::anyhow!("Could not determine config directory"))?;
         
         Ok(proj_dirs.config_dir().to_path_buf())

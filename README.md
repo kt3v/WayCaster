@@ -1,127 +1,131 @@
-# WayCast
+# Waycaster
 
-**WayCast** - мощный ассистент на базе LLM для Linux Wayland, который позволяет обрабатывать текст из любого приложения с помощью глобальных горячих клавиш.
+**Waycaster** is a powerful LLM-based assistant for Linux Wayland that allows you to process text from any application using global hotkeys.
 
-## 🚀 Возможности
+## 🚀 Features
 
-- **Глобальные горячие клавиши** - работают в любом приложении
-- **Контекстная обработка** - автоматический захват выделенного текста, буфера обмена и содержимого файлов
-- **Локальная LLM** - интеграция с Ollama для приватности
-- **Гибкие шаблоны** - используйте Tera templates для создания промптов
-- **Различные действия вывода** - замена текста, добавление, копирование в буфер или уведомления
+- **Global Hotkeys** - Works in any application
+- **Context Awareness** - Automatically captures selected text, clipboard content, and file contents
+- **Local LLM** - Integration with Ollama for privacy
+- **Flexible Templates** - Use Tera templates to create prompts
+- **Various Output Actions** - Replace text, append, copy to clipboard, or show notifications
 
-## 📋 Требования
+## 📋 Requirements
 
-### Системные зависимости
+### System Dependencies
 
 ```bash
 # Arch Linux
 sudo pacman -S gtk4 libadwaita
 
-# Для инъекции ввода (выберите один):
-sudo pacman -S ydotool  # Рекомендуется
-# или
+# For input injection (choose one):
+sudo pacman -S ydotool  # Recommended
+# or
 sudo pacman -S wtype
 ```
 
 ### Ollama
 
 ```bash
-# Установка Ollama
+# Install Ollama
 curl -fsSL https://ollama.com/install.sh | sh
 
-# Запуск Ollama
+# Start Ollama
 ollama serve
 
-# Загрузка модели (например, llama2)
+# Pull a model (e.g., llama2)
 ollama pull llama2
 ```
 
-## 🔧 Установка
+## 🔧 Installation
+
+The application is available as an AppImage on the releases page.
+
+### Build from Source
 
 ```bash
-# Клонировать репозиторий
-cd /home/indie/Documents/Projects/WayCast
+# Clone the repository
+cd /home/indie/Documents/Projects/Waycaster
 
-# Собрать проект
+# Build the project
 cargo build --release
 
-# Установить (опционально)
-sudo cp target/release/waycast /usr/local/bin/
+# Install (optional)
+sudo cp target/release/waycast /usr/local/bin/waycaster
 ```
 
-## 🎯 Использование
+## 🎯 Usage
 
-### Запуск
+### Running
 
 ```bash
-# Запустить приложение
+# Run the application
 cargo run --release
 
-# Или если установлено
-waycast
+# Or if installed
+waycaster
 ```
 
-### Настройка ydotool (если используется)
+### Setting up ydotool (if used)
 
 ```bash
-# Запустить демон ydotoold (требуется для работы ydotool)
+# Start ydotoold daemon (required for ydotool)
 sudo ydotoold &
 
-# Или использовать helper script
+# Or use the helper script
 ./start-ydotoold.sh
 
-# Проверить, что демон запущен
+# Check if the daemon is running
 pgrep ydotoold
 ```
 
-### 🪟 Интеграция с Window Managers (Niri, Hyprland, Sway)
+### 🪟 Window Manager Integration (Niri, Hyprland, Sway)
 
-Вы можете использовать флаги CLI для прямой привязки шорткатов в конфиге вашего WM, без использования демона waycast.
+You can use CLI flags to bind shortcuts directly in your WM config, without using the waycaster daemon.
 
 **Niri (`~/.config/niri/config.kdl`):**
 ```kdl
-bind "Mod+Shift+T" { spawn "waycast" "--translate"; }
-bind "Mod+Shift+G" { spawn "waycast" "--grammar-fix"; }
-bind "Mod+Shift+S" { spawn "waycast" "--summarize"; }
-bind "Mod+Shift+E" { spawn "waycast" "--explain-code"; }
+bind "Mod+Shift+T" { spawn "waycaster" "--translate"; }
+bind "Mod+Shift+G" { spawn "waycaster" "--grammar-fix"; }
+bind "Mod+Shift+S" { spawn "waycaster" "--summarize"; }
+bind "Mod+Shift+E" { spawn "waycaster" "--explain-code"; }
 ```
 
 **Hyprland (`~/.config/hypr/hyprland.conf`):**
 ```conf
-bind = SUPER SHIFT, T, exec, waycast --translate
-bind = SUPER SHIFT, G, exec, waycast --grammar-fix
-bind = SUPER SHIFT, S, exec, waycast --summarize
-bind = SUPER SHIFT, E, exec, waycast --explain-code
+bind = SUPER SHIFT, T, exec, waycaster --translate
+bind = SUPER SHIFT, G, exec, waycaster --grammar-fix
+bind = SUPER SHIFT, S, exec, waycaster --summarize
+bind = SUPER SHIFT, E, exec, waycaster --explain-code
 ```
 
 **Sway/I3 (`~/.config/sway/config`):**
 ```config
-bindsym $mod+Shift+t exec waycast --translate
-bindsym $mod+Shift+g exec waycast --grammar-fix
-bindsym $mod+Shift+s exec waycast --summarize
-bindsym $mod+Shift+e exec waycast --explain-code
+bindsym $mod+Shift+t exec waycaster --translate
+bindsym $mod+Shift+g exec waycaster --grammar-fix
+bindsym $mod+Shift+s exec waycaster --summarize
+bindsym $mod+Shift+e exec waycaster --explain-code
 ```
 
-### Горячие клавиши по умолчанию
+### Default Hotkeys
 
-- **Super+Shift+T** - Переводчик (переводит выделенный текст на английский)
-- **Super+Shift+S** - Суммаризатор (создает краткое содержание)
-- **Super+Shift+G** - Исправление грамматики
-- **Super+Shift+E** - Объяснение кода
+- **Super+Shift+T** - Translator (translates selected text to English)
+- **Super+Shift+S** - Summarizer (creates a summary)
+- **Super+Shift+G** - Grammar Fix
+- **Super+Shift+E** - Explain Code
 
-### Пример использования
+### Usage Example
 
-1. Выделите текст в любом приложении
-2. Нажмите горячую клавишу (например, Super+Shift+T)
-3. Приложение автоматически:
-   - Скопирует выделенный текст (Ctrl+C)
-   - Отправит его в LLM с соответствующим промптом
-   - Вставит результат обратно (Ctrl+V)
+1. Select text in any application
+2. Press the hotkey (e.g., Super+Shift+T)
+3. The application will automatically:
+   - Copy the selected text (Ctrl+C)
+   - Send it to the LLM with the corresponding prompt
+   - Paste the result back (Ctrl+V)
 
-## ⚙️ Конфигурация
+## ⚙️ Configuration
 
-Конфигурационные файлы находятся в `~/.config/waycast/`:
+Configuration files are located in `~/.config/waycaster/`:
 
 ### settings.toml
 
@@ -152,19 +156,19 @@ description = "Your custom shortcut"
 key_binding = "<Super><Shift>c"
 prompt_template = "Process this: {{ selection }}"
 output_action = "clipboard"
-model = "codellama"  # Переопределение модели
+model = "codellama"  # Model override
 enabled = true
 ```
 
-### Шаблоны промптов
+### Prompt Templates
 
-Доступные переменные в шаблонах:
+Available variables in templates:
 
-- `{{ selection }}` - выделенный текст
-- `{{ clipboard }}` - содержимое буфера обмена
-- `{{ file_contents }}` - содержимое файлов (если пути в буфере)
+- `{{ selection }}` - selected text
+- `{{ clipboard }}` - clipboard content
+- `{{ file_contents }}` - file contents (if paths are in clipboard)
 
-Пример с условиями:
+Example with conditions:
 
 ```jinja2
 {% if selection %}
@@ -174,42 +178,42 @@ No text selected
 {% endif %}
 ```
 
-## 🏗️ Архитектура
+## 🏗️ Architecture
 
 ```
-WayCast
-├── system/          # Системная интеграция (Wayland, D-Bus)
-│   ├── shortcuts    # Глобальные горячие клавиши (ashpd)
-│   ├── clipboard    # Работа с буфером обмена (arboard)
-│   └── input        # Инъекция ввода (ydotool/wtype)
-├── llm/             # Интеграция с LLM
-│   ├── client       # Ollama API клиент
-│   └── prompt       # Движок шаблонов (Tera)
-├── pipeline/        # Основная логика
-│   ├── context      # Захват контекста
-│   └── executor     # Выполнение шорткатов
-└── config/          # Конфигурация
-    ├── settings     # Настройки приложения
-    └── shortcuts    # Конфигурация шорткатов
+Waycaster
+├── system/          # System integration (Wayland, D-Bus)
+│   ├── shortcuts    # Global hotkeys (ashpd)
+│   ├── clipboard    # Clipboard handling (arboard)
+│   └── input        # Input injection (ydotool/wtype)
+├── llm/             # LLM integration
+│   ├── client       # Ollama API client
+│   └── prompt       # Template engine (Tera)
+├── pipeline/        # Core logic
+│   ├── context      # Context capture
+│   └── executor     # Shortcut execution
+└── config/          # Configuration
+    ├── settings     # Application settings
+    └── shortcuts    # Shortcut configuration
 ```
 
-## 🐛 Отладка
+## 🐛 Debugging
 
 ```bash
-# Запуск с подробным логированием
+# Run with verbose logging
 RUST_LOG=debug cargo run
 
-# Проверка соединения с Ollama
+# Check Ollama connection
 curl http://localhost:11434/api/tags
 
-# Проверка ydotool
-ydotool key 29:1 29:0  # Должно нажать Ctrl
+# Check ydotool
+ydotool key 29:1 29:0  # Should press Ctrl
 ```
 
-## 📝 Создание собственных шорткатов
+## 📝 Creating Custom Shortcuts
 
-1. Отредактируйте `~/.config/waycast/shortcuts.toml`
-2. Добавьте новый шорткат:
+1. Edit `~/.config/waycaster/shortcuts.toml`
+2. Add a new shortcut:
 
 ```toml
 [[shortcuts]]
@@ -222,30 +226,30 @@ output_action = "replace"  # replace, append, clipboard, notify
 enabled = true
 ```
 
-3. Перезапустите WayCast
+3. Restart Waycaster
 
-## 📝 Логирование
+## 📝 Logging
 
-WayCast автоматически пишет логи в файл:
-- **Путь**: `~/.local/share/waycast/logs/waycast.log.YYYY-MM-DD` (ежедневная ротация)
-- **Уровень**: `DEBUG` (все детали)
-- **Консоль**: `INFO` (только основная информация)
+Waycaster automatically writes logs to a file:
+- **Path**: `~/.local/share/waycaster/logs/waycaster.log.YYYY-MM-DD` (daily rotation)
+- **Level**: `DEBUG` (all details)
+- **Console**: `INFO` (main information only)
 
-Если что-то не работает, проверьте лог-файл:
+If something doesn't work, check the log file:
 ```bash
-tail -f ~/.local/share/waycast/logs/waycast.log.$(date +%F)
+tail -f ~/.local/share/waycaster/logs/waycaster.log.$(date +%F)
 ```
 
-## 🔒 Приватность
+## 🔒 Privacy
 
-- Все обработка происходит локально через Ollama
-- Никакие данные не отправляются в облако
-- Полный контроль над моделями и данными
+- All processing happens locally via Ollama
+- No data is sent to the cloud
+- Full control over models and data
 
-## 📄 Лицензия
+## 📄 License
 
 MIT
 
-## 🤝 Вклад
+## 🤝 Contribution
 
-Приветствуются pull requests и issue reports!
+Pull requests and issue reports are welcome!

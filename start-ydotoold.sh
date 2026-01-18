@@ -1,5 +1,5 @@
 #!/bin/bash
-# Start ydotoold daemon for WayCast nicely
+# Start ydotoold daemon for Waycaster nicely
 
 echo "Configuring permissions for /dev/uinput..."
 # This allows the current user to write to uinput without sudo for every command

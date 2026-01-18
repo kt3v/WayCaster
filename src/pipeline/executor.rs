@@ -40,9 +40,9 @@ impl ShortcutExecutor {
         // For now just show "Processing..."
         if shortcut.output_action == OutputAction::Notify {
              let _ = Notification::new()
-                .summary("WayCast")
+                .summary("Waycaster")
                 .body(&format!("Processing shortcut '{}'...", shortcut.name))
-                .appname("WayCast")
+                .appname("Waycaster")
                 .show();
         }
 
@@ -130,9 +130,9 @@ impl ShortcutExecutor {
                 // Show completion notification
                 // Use .replaces_id(0) or similar if we tracked it, but for now just a new one
                 if let Err(e) = Notification::new()
-                    .summary("WayCast Task Completed")
+                    .summary("Waycaster Task Completed")
                     .body(&body)
-                    .appname("WayCast")
+                    .appname("Waycaster")
                     .show() 
                 {
                     error!("Failed to show notification: {}", e);
