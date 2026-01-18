@@ -1,255 +1,105 @@
-# Waycaster
+# Waycaster 🪄
 
-**Waycaster** is a powerful LLM-based assistant for Linux Wayland that allows you to process text from any application using global hotkeys.
+**Your AI Sidekick for Linux**
 
-## 🚀 Features
+Waycaster brings the power of AI to your fingertips. It's a small but mighty tool that lets you use Artificial Intelligence in *any* app on your computer.
 
-- **Global Hotkeys** - Works in any application
-- **Context Awareness** - Automatically captures selected text, clipboard content, and file contents
-- **Local LLM** - Integration with Ollama for privacy
-- **Flexible Templates** - Use Tera templates to create prompts
-- **Various Output Actions** - Replace text, append, copy to clipboard, or show notifications
+Think of it as adding "AI Superpowers" to your system. Select any text, press a shortcut, and let AI do the work—translate, summarize, fix grammar, or even explain code.
 
-## 📋 Requirements
+## ✨ usage
 
-### System Dependencies
+Once installed, just select some text and use these magic keys:
 
+- **Super + Shift + T** → **Translate** (English <-> Your Language)
+- **Super + Shift + S** → **Summarize** (Make it short!)
+- **Super + Shift + G** → **Fix Grammar** (Write like a pro)
+- **Super + Shift + E** → **Explain Code** (For the developers)
+
+*Note: "Super" is usually the "Windows" key on your keyboard.*
+
+## 🚀 Getting Started
+
+### 1. Requirements
+
+Waycaster needs a few friends to work properly:
+
+**1. Ollama (The Brain)**
+This is the AI engine that runs on your computer.
+- [Download Ollama](https://ollama.com)
+- Run it: `ollama serve` (or enable the service)
+- Get a brain (model): `ollama pull llama2`
+
+**2. System Dependencies (The Logic)**
+You'll need a couple of standard Linux tools.
+
+*   **For Ubuntu/Debian/Mint:**
+    ```bash
+    sudo apt install libgtk-4-dev libadwaita-1-dev ydotool
+    ```
+
+*   **For Fedora:**
+    ```bash
+    sudo dnf install gtk4-devel libadwaita-devel ydotool
+    ```
+
+*   **For Arch Linux:**
+    ```bash
+    sudo pacman -S gtk4 libadwaita ydotool
+    ```
+
+### 2. Installation
+
+**Easy Way (AppImage)**
+1. Download `Waycaster-x86_64.AppImage` from the [Releases page](#).
+2. Right-click -> Properties -> Permissions -> Allow executing file as program.
+3. Double-click to run!
+
+**For Developers (Build from source)**
+If you love Rust 🦀:
 ```bash
-# Arch Linux
-sudo pacman -S gtk4 libadwaita
-
-# For input injection (choose one):
-sudo pacman -S ydotool  # Recommended
-# or
-sudo pacman -S wtype
-```
-
-### Ollama
-
-```bash
-# Install Ollama
-curl -fsSL https://ollama.com/install.sh | sh
-
-# Start Ollama
-ollama serve
-
-# Pull a model (e.g., llama2)
-ollama pull llama2
-```
-
-## 🔧 Installation
-
-The application is available as an AppImage on the releases page.
-
-### Build from Source
-
-```bash
-# Clone the repository
-cd /home/indie/Documents/Projects/Waycaster
-
-# Build the project
+git clone https://github.com/yourusername/waycaster
+cd waycaster
 cargo build --release
-
-# Install (optional)
-sudo cp target/release/waycast /usr/local/bin/waycaster
+sudo cp target/release/waycaster /usr/local/bin/
 ```
 
-## 🎯 Usage
+### 3. Setup Input (One-time)
 
-### Running
-
-```bash
-# Run the application
-cargo run --release
-
-# Or if installed
-waycaster
-```
-
-### Setting up ydotool (if used)
+To let Waycaster type for you (like pasting the result), it needs permission.
+Run this command **once**:
 
 ```bash
-# Start ydotoold daemon (required for ydotool)
+# Start the helper daemon
 sudo ydotoold &
-
-# Or use the helper script
-./start-ydotoold.sh
-
-# Check if the daemon is running
-pgrep ydotoold
 ```
-
-### 🪟 Window Manager Integration (Niri, Hyprland, Sway)
-
-You can use CLI flags to bind shortcuts directly in your WM config, without using the waycaster daemon.
-
-**Niri (`~/.config/niri/config.kdl`):**
-```kdl
-bind "Mod+Shift+T" { spawn "waycaster" "--translate"; }
-bind "Mod+Shift+G" { spawn "waycaster" "--grammar-fix"; }
-bind "Mod+Shift+S" { spawn "waycaster" "--summarize"; }
-bind "Mod+Shift+E" { spawn "waycaster" "--explain-code"; }
-```
-
-**Hyprland (`~/.config/hypr/hyprland.conf`):**
-```conf
-bind = SUPER SHIFT, T, exec, waycaster --translate
-bind = SUPER SHIFT, G, exec, waycaster --grammar-fix
-bind = SUPER SHIFT, S, exec, waycaster --summarize
-bind = SUPER SHIFT, E, exec, waycaster --explain-code
-```
-
-**Sway/I3 (`~/.config/sway/config`):**
-```config
-bindsym $mod+Shift+t exec waycaster --translate
-bindsym $mod+Shift+g exec waycaster --grammar-fix
-bindsym $mod+Shift+s exec waycaster --summarize
-bindsym $mod+Shift+e exec waycaster --explain-code
-```
-
-### Default Hotkeys
-
-- **Super+Shift+T** - Translator (translates selected text to English)
-- **Super+Shift+S** - Summarizer (creates a summary)
-- **Super+Shift+G** - Grammar Fix
-- **Super+Shift+E** - Explain Code
-
-### Usage Example
-
-1. Select text in any application
-2. Press the hotkey (e.g., Super+Shift+T)
-3. The application will automatically:
-   - Copy the selected text (Ctrl+C)
-   - Send it to the LLM with the corresponding prompt
-   - Paste the result back (Ctrl+V)
+*(Pro tip: Add this to your startup apps so you don't have to type it every time!)*
 
 ## ⚙️ Configuration
 
-Configuration files are located in `~/.config/waycaster/`:
+Want to customize it? Your settings live in specific folders in your home directory.
 
-### settings.toml
+**Location:** `~/.config/waycaster/`
 
-```toml
-ollama_url = "http://localhost:11434"
-default_model = "llama2"
-timeout_seconds = 30
-show_notifications = true
-autostart = false
-```
+You can change:
+- Which AI model to use (e.g., specific coding models)
+- Your own custom shortcuts!
+- Whether to show notifications or just copy to clipboard
 
-### shortcuts.toml
+Check `shortcuts.toml` in that folder to add your own magic spells! 🧙‍♂️
 
-```toml
-[[shortcuts]]
-id = "translator"
-name = "Translator"
-description = "Translate selected text to English"
-key_binding = "<Super><Shift>t"
-prompt_template = "Translate the following text to English. Only output the translation, nothing else:\n\n{{ selection }}"
-output_action = "replace"
-enabled = true
+## ❓ Troubleshooting
 
-[[shortcuts]]
-id = "custom"
-name = "Custom Shortcut"
-description = "Your custom shortcut"
-key_binding = "<Super><Shift>c"
-prompt_template = "Process this: {{ selection }}"
-output_action = "clipboard"
-model = "codellama"  # Model override
-enabled = true
-```
+**"Nothing happens when I press the keys!"**
+- Is Ollama running? Try `curl http://localhost:11434`
+- Is `ydotoold` running? Try running it in a terminal to see.
+- Check the logs for clues: `tail -f ~/.local/share/waycaster/logs/waycaster.log.*`
 
-### Prompt Templates
+## 🔒 Privacy First
 
-Available variables in templates:
+Waycaster is **Local First**.
+- Your text goes to Ollama on *your* machine.
+- No data is sent to the internet.
+- Your secrets stay yours.
 
-- `{{ selection }}` - selected text
-- `{{ clipboard }}` - clipboard content
-- `{{ file_contents }}` - file contents (if paths are in clipboard)
-
-Example with conditions:
-
-```jinja2
-{% if selection %}
-Process this text: {{ selection }}
-{% else %}
-No text selected
-{% endif %}
-```
-
-## 🏗️ Architecture
-
-```
-Waycaster
-├── system/          # System integration (Wayland, D-Bus)
-│   ├── shortcuts    # Global hotkeys (ashpd)
-│   ├── clipboard    # Clipboard handling (arboard)
-│   └── input        # Input injection (ydotool/wtype)
-├── llm/             # LLM integration
-│   ├── client       # Ollama API client
-│   └── prompt       # Template engine (Tera)
-├── pipeline/        # Core logic
-│   ├── context      # Context capture
-│   └── executor     # Shortcut execution
-└── config/          # Configuration
-    ├── settings     # Application settings
-    └── shortcuts    # Shortcut configuration
-```
-
-## 🐛 Debugging
-
-```bash
-# Run with verbose logging
-RUST_LOG=debug cargo run
-
-# Check Ollama connection
-curl http://localhost:11434/api/tags
-
-# Check ydotool
-ydotool key 29:1 29:0  # Should press Ctrl
-```
-
-## 📝 Creating Custom Shortcuts
-
-1. Edit `~/.config/waycaster/shortcuts.toml`
-2. Add a new shortcut:
-
-```toml
-[[shortcuts]]
-id = "my_shortcut"
-name = "My Custom Shortcut"
-description = "Does something cool"
-key_binding = "<Super><Shift>m"
-prompt_template = "Your prompt here: {{ selection }}"
-output_action = "replace"  # replace, append, clipboard, notify
-enabled = true
-```
-
-3. Restart Waycaster
-
-## 📝 Logging
-
-Waycaster automatically writes logs to a file:
-- **Path**: `~/.local/share/waycaster/logs/waycaster.log.YYYY-MM-DD` (daily rotation)
-- **Level**: `DEBUG` (all details)
-- **Console**: `INFO` (main information only)
-
-If something doesn't work, check the log file:
-```bash
-tail -f ~/.local/share/waycaster/logs/waycaster.log.$(date +%F)
-```
-
-## 🔒 Privacy
-
-- All processing happens locally via Ollama
-- No data is sent to the cloud
-- Full control over models and data
-
-## 📄 License
-
-MIT
-
-## 🤝 Contribution
-
-Pull requests and issue reports are welcome!
+---
+*Built with ❤️ for the Linux community.*
